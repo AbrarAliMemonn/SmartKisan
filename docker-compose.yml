@@ -101,6 +101,8 @@ services:
       MAIL_USERNAME: ${MAIL_USERNAME:-smartagriculture076@gmail.com}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-rwngyxispdsecrvt}
       JWT_SECRET: ${JWT_SECRET:-c21hcnRhZ3JpLXN1cGVyLXNlY3JldC1rZXktZm9yLWp3dC1zaWduaW5nLWNoYW5nZS1pbi1wcm9kdWN0aW9uLTEyMzQ1Ng==}
+      OAUTH2_REDIRECT_URI: ${OAUTH2_REDIRECT_URI:-https://smartkisan.online/oauth2/redirect}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-https://smartkisan.online/api/login/oauth2/code/google}
 
   # ========================================================
   # Marketplace Service (with Socket.IO)

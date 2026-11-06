@@ -95,10 +95,10 @@ public class SecurityConfig {
                 // CORS is handled by API Gateway.
                 // Do NOT configure another CORS source here.
 
-                // Stateless authentication
+                // Session management - IF_REQUIRED allows transient session for OAuth2 authorization request state
                 .sessionManagement(sm ->
                         sm.sessionCreationPolicy(
-                                SessionCreationPolicy.STATELESS
+                                SessionCreationPolicy.IF_REQUIRED
                         )
                 )
 
@@ -136,10 +136,10 @@ public class SecurityConfig {
                 .oauth2Login(oauth2 ->
                         oauth2
                                 .authorizationEndpoint(authorization ->
-                                        authorization.baseUri("/api/oauth2/authorization")
+                                        authorization.baseUri("/oauth2/authorization")
                                 )
                                 .redirectionEndpoint(redirection ->
-                                        redirection.baseUri("/api/login/oauth2/code/*")
+                                        redirection.baseUri("/login/oauth2/code/*")
                                 )
                                 .userInfoEndpoint(userInfo ->
                                         userInfo.userService(
