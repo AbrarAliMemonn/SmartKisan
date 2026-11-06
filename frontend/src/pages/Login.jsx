@@ -520,7 +520,7 @@ export default function Login() {
      Header text per view
   --------------------------------------------------------------- */
   const emailLabel = (
-    <span className="font-semibold text-slate-700">
+    <span className="font-semibold text-slate-800 break-all underline decoration-slate-300 decoration-1 underline-offset-2">
       {formData.email.trim()}
     </span>
   )
@@ -560,15 +560,22 @@ export default function Login() {
   )
 
   const renderResend = () => (
-    <div className="text-center text-[13px] text-slate-500">
-      Didn&apos;t get the code?{' '}
+    <div className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 text-center text-xs sm:text-[13px] text-slate-500 py-1">
+      <span>Didn&apos;t receive the code?</span>
       <button
         type="button"
         onClick={handleResend}
         disabled={cooldown > 0 || submitting}
-        className="font-semibold text-green-600 transition-colors hover:text-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 px-3 py-1.5 font-semibold text-green-600 transition-colors hover:text-green-700 active:text-green-800 disabled:cursor-not-allowed disabled:text-slate-400 disabled:opacity-70 rounded-lg hover:bg-green-50/60"
       >
-        {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}
+        {cooldown > 0 ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-600 font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+            Resend in {cooldown}s
+          </span>
+        ) : (
+          'Resend code'
+        )}
       </button>
     </div>
   )
@@ -578,9 +585,9 @@ export default function Login() {
       type="button"
       onClick={() => backToSignIn(true)}
       disabled={busy}
-      className="mx-auto flex items-center gap-2 text-[13px] font-semibold text-slate-500 transition-colors hover:text-slate-800 disabled:opacity-50"
+      className="mx-auto inline-flex items-center justify-center min-h-[44px] px-3 py-2 text-xs sm:text-[13px] font-semibold text-slate-500 transition-colors hover:text-slate-800 active:scale-95 disabled:opacity-50 rounded-lg"
     >
-      <ArrowLeft className="h-4 w-4" />
+      <ArrowLeft className="h-4 w-4 mr-1.5 shrink-0" />
       Back to sign in
     </button>
   )
@@ -1171,6 +1178,24 @@ export default function Login() {
                   ===================================================== */}
                   {view === 'verify' && (
                     <form onSubmit={handleVerifySubmit} className="space-y-5">
+                      {/* Recipient email banner */}
+                      <div className="flex items-center justify-between rounded-xl border border-slate-200/90 bg-slate-50/90 px-3.5 py-2.5 text-xs">
+                        <div className="flex items-center gap-2 min-w-0 pr-2">
+                          <Mail className="h-4 w-4 text-green-600 shrink-0" />
+                          <span className="truncate font-medium text-slate-700">
+                            {formData.email}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={changeEmail}
+                          disabled={busy}
+                          className="shrink-0 font-semibold text-green-600 hover:text-green-700 active:text-green-800 disabled:opacity-50 py-1 px-2 rounded hover:bg-green-100/60 transition-colors"
+                        >
+                          Change
+                        </button>
+                      </div>
+
                       <OtpInput
                         value={otp}
                         onChange={handleOtpChange}
@@ -1185,24 +1210,16 @@ export default function Login() {
                         type="submit"
                         variant="primary"
                         size="lg"
-                        className={primaryButtonClass}
+                        className={`${primaryButtonClass} min-h-[50px] sm:min-h-[54px] w-full text-base font-semibold shadow-lg shadow-green-600/20 active:scale-[0.99]`}
                         loading={submitting}
+                        disabled={otp.length < 6 || submitting}
                       >
                         Verify &amp; Continue
                       </Button>
 
                       {renderResend()}
 
-                      <div className="flex flex-col items-center gap-3">
-                        <button
-                          type="button"
-                          onClick={changeEmail}
-                          disabled={busy}
-                          className="text-[13px] font-semibold text-slate-500 transition-colors hover:text-slate-800 disabled:opacity-50"
-                        >
-                          Use a different email address
-                        </button>
-
+                      <div className="flex flex-col items-center gap-2 pt-1">
                         {renderBackButton()}
                       </div>
                     </form>
@@ -1260,10 +1277,15 @@ export default function Login() {
                   {view === 'reset' && (
                     <form onSubmit={handleResetSubmit} className="space-y-5">
                       <div>
-                        <span className={labelClass}>
-                          Verification Code{' '}
-                          <span className="text-red-500">*</span>
-                        </span>
+                        <div className="flex items-center justify-between mb-2">
+                          <span className={labelClass}>
+                            Verification Code{' '}
+                            <span className="text-red-500">*</span>
+                          </span>
+                          <span className="text-xs text-slate-400">
+                            6-digit reset code
+                          </span>
+                        </div>
 
                         <OtpInput
                           value={otp}
