@@ -56,111 +56,8 @@ import { useSensorFeed } from '../hooks/useSensorFeed'
 import { productFromResponse, unwrapList, paymentAccountFromResponse } from '../utils/marketplaceMapper'
 import { formatPKR } from '../utils/format'
 
-// Fallback seed catalog for offline or initial render
-const FALLBACK_PRODUCTS = [
-  {
-    id: 1,
-    title: 'Certified Wheat Seed - Akbar 2019',
-    description: 'High-yield certified wheat seed approved by Agricultural Research Institute. High rust resistance and excellent tillering capacity.',
-    price: 4500,
-    unit: '50kg bag',
-    category: 'SEEDS',
-    sellerId: 1,
-    sellerName: 'Sindh Agri Corp',
-    sellerLocation: 'Hyderabad, Sindh',
-    sellerVerified: true,
-    rating: 4.8,
-    reviewsCount: 14,
-    stock: 45,
-    condition: 'NEW',
-    images: ['https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=600'],
-  },
-  {
-    id: 2,
-    title: 'Urea Fertilizer 46% Nitrogen',
-    description: 'High purity prilled urea fertilizer for top dressing cereal crops, vegetables, and fruit orchards.',
-    price: 3600,
-    unit: '50kg bag',
-    category: 'FERTILIZERS',
-    sellerId: 1,
-    sellerName: 'Engro Agri Services',
-    sellerLocation: 'Sukkur, Sindh',
-    sellerVerified: true,
-    rating: 4.9,
-    reviewsCount: 28,
-    stock: 120,
-    condition: 'NEW',
-    images: ['https://images.unsplash.com/photo-1628352081506-83c43123ed6d?w=600'],
-  },
-  {
-    id: 3,
-    title: 'Automated Drip Irrigation Kit 1-Acre',
-    description: 'Complete water-saving micro-irrigation system with inline drippers, screen filter, pressure regulator, and lateral pipes.',
-    price: 48000,
-    unit: 'kit',
-    category: 'IRRIGATION',
-    sellerId: 1,
-    sellerName: 'Modern Farm Tech',
-    sellerLocation: 'Karachi, Sindh',
-    sellerVerified: true,
-    rating: 4.7,
-    reviewsCount: 9,
-    stock: 8,
-    condition: 'NEW',
-    images: ['https://images.unsplash.com/photo-1563514227147-6d2ff665a6a0?w=600'],
-  },
-  {
-    id: 4,
-    title: 'Rotary Tiller / Cultivator Blades Set',
-    description: 'Heavy-duty Boron steel rotary tiller blades for high performance tillage and seedbed preparation.',
-    price: 18500,
-    unit: 'set of 36',
-    category: 'MACHINERY',
-    sellerId: 2,
-    sellerName: 'Al-Ghazi Farm Tools',
-    sellerLocation: 'Multan, Punjab',
-    sellerVerified: true,
-    rating: 4.6,
-    reviewsCount: 11,
-    stock: 15,
-    condition: 'NEW',
-    images: ['https://images.unsplash.com/photo-1592982537447-7440770cbfc9?w=600'],
-  },
-  {
-    id: 5,
-    title: 'Smart Soil NPK & Moisture IoT Probe',
-    description: 'RS485 Modbus digital soil sensor measuring nitrogen, phosphorus, potassium, moisture, and temperature simultaneously.',
-    price: 12500,
-    unit: 'sensor unit',
-    category: 'IOT_DEVICES',
-    sellerId: 2,
-    sellerName: 'Official SmartKisan Direct',
-    sellerLocation: 'Karachi, Sindh',
-    sellerVerified: true,
-    rating: 5.0,
-    reviewsCount: 19,
-    stock: 24,
-    condition: 'NEW',
-    images: ['https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=600'],
-  },
-  {
-    id: 6,
-    title: 'Emamectin Benzoate 5% SG Bio-Pesticide',
-    description: 'Broad spectrum translaminar insecticide for effective management of bollworms, fruit borers, and leaf folders.',
-    price: 1800,
-    unit: '250g pack',
-    category: 'PESTICIDES',
-    sellerId: 1,
-    sellerName: 'Sindh Agri Corp',
-    sellerLocation: 'Hyderabad, Sindh',
-    sellerVerified: true,
-    rating: 4.7,
-    reviewsCount: 7,
-    stock: 60,
-    condition: 'NEW',
-    images: ['https://images.unsplash.com/photo-1585314062340-f1a5a7c9328d?w=600'],
-  },
-]
+// Live marketplace catalog (empty by default; populated by real registered sellers)
+const FALLBACK_PRODUCTS = []
 
 const CATEGORIES = [
   { id: 'ALL', name: 'All Products', icon: Layers },
@@ -206,7 +103,7 @@ export default function LandingPage() {
     }
   }
 
-  const [products, setProducts] = useState(FALLBACK_PRODUCTS)
+  const [products, setProducts] = useState([])
   const [loadingProducts, setLoadingProducts] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState('ALL')
   const [searchQuery, setSearchQuery] = useState('')
@@ -247,11 +144,14 @@ export default function LandingPage() {
         setLoadingProducts(true)
         const res = await marketplaceAPI.getProducts({ size: 100 })
         const unwrap = unwrapList(res).map(productFromResponse)
-        if (isMounted && unwrap.length > 0) {
+        if (isMounted) {
           setProducts(unwrap)
         }
       } catch (err) {
-        console.warn('Using default marketplace catalog:', err.message)
+        console.warn('Marketplace catalog fetch:', err.message)
+        if (isMounted) {
+          setProducts([])
+        }
       } finally {
         if (isMounted) setLoadingProducts(false)
       }
@@ -1133,21 +1033,35 @@ export default function LandingPage() {
             ))}
           </div>
         ) : filteredProducts.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center my-8">
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 sm:p-12 text-center my-8">
             <Package className="mx-auto h-12 w-12 text-slate-300" />
-            <h3 className="mt-3 text-base font-bold text-slate-800">No products found</h3>
-            <p className="mt-1 text-xs text-slate-500">
-              Try adjusting your search query or select another category.
+            <h3 className="mt-3 text-base font-bold text-slate-800">
+              {products.length === 0 ? 'No products listed yet' : 'No products found'}
+            </h3>
+            <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
+              {products.length === 0
+                ? 'Agricultural products will appear here once verified sellers list them on their seller dashboard.'
+                : 'Try adjusting your search query or select another category.'}
             </p>
-            <button
-              onClick={() => {
-                setSearchQuery('')
-                setSelectedCategory('ALL')
-              }}
-              className="mt-4 rounded-xl bg-green-600 px-4 py-2 text-xs font-bold text-white hover:bg-green-700"
-            >
-              Reset Filters
-            </button>
+            {products.length === 0 ? (
+              <Link
+                to="/seller/dashboard"
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-green-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-green-700 shadow-md shadow-green-600/20 transition-all active:scale-95"
+              >
+                <Store className="h-4 w-4" />
+                List Products as Seller
+              </Link>
+            ) : (
+              <button
+                onClick={() => {
+                  setSearchQuery('')
+                  setSelectedCategory('ALL')
+                }}
+                className="mt-4 rounded-xl bg-green-600 px-4 py-2 text-xs font-bold text-white hover:bg-green-700"
+              >
+                Reset Filters
+              </button>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pt-6">
