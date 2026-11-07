@@ -275,15 +275,15 @@ export const chatAPI = {
 // IOT SENSORS & TELEMETRY  ->  IotSensorController (/iot, /crops)
 // =========================================================
 export const iotAPI = {
-  getSensors: () => api.get('/iot/sensors'),
-  getSensorDetails: (id) => api.get(`/iot/sensors/${id}`),
-  getHistory: (sensorId) => api.get('/iot/history', { params: { sensorId } }),
-  getAlerts: () => api.get('/iot/alerts'),
+  getSensors: (params) => api.get('/iot/sensors', { params }),
+  getSensorDetails: (id, params) => api.get(`/iot/sensors/${id}`, { params }),
+  getHistory: (sensorId, params) => api.get('/iot/history', { params: { sensorId, ...params } }),
+  getAlerts: (params) => api.get('/iot/alerts', { params }),
   getDevices: () => api.get('/iot/devices').catch(() => ({ data: { success: true, data: [] } })),
   resetDeviceKey: (deviceId) => api.post('/iot/devices/reset-key', { deviceId }),
   sendTelemetry: (data) => api.post('/iot/telemetry', data),
   toggleIrrigation: (zone, status) => api.post('/iot/irrigation/toggle', { zone, status }),
-  getIrrigationStatus: () => api.get('/iot/irrigation/status'),
+  getIrrigationStatus: (params) => api.get('/iot/irrigation/status', { params }),
   getCropGuides: () => api.get('/crops/guides'),
   getCropStatus: () => api.get('/crops/status'),
 }

@@ -18,8 +18,8 @@ export default function Esp32ConnectModal({ isOpen, onClose, deviceInfo, isHardw
   if (!isOpen) return null
 
   const backendUrl = typeof window !== 'undefined'
-    ? `${window.location.origin}/api/iot/telemetry`
-    : 'http://localhost:8080/api/iot/telemetry'
+    ? `${window.location.origin.replace('https:', 'http:')}/api/iot/telemetry`
+    : 'http://smartkisan.online/api/iot/telemetry'
 
   const deviceId = deviceInfo?.deviceId || 'ESP32_FARM_1'
   const deviceKey = deviceInfo?.deviceKey || deviceInfo?.token || 'tb_iT_6Twb5WgcZp5l3odn8qvu7PQCAgknZNPVgYPCVoktl6F2GkaV3auCQhi-_CFVevryhqQ1u8B6U7_bF55bDug'
@@ -87,7 +87,8 @@ export default function Esp32ConnectModal({ isOpen, onClose, deviceInfo, isHardw
 
 #include <WiFi.h>
 #include <HTTPClient.h>
-#include <WiFiClientSecure.h>
+#include <WiFiClient.h>
+#include <DHT.h>
 
 // 1. Enter Your Local WiFi Credentials
 const char* ssid     = "YOUR_WIFI_SSID";
@@ -100,6 +101,7 @@ const char* deviceKey = "${deviceKey}";
 
 // 3. Sensor Pin Mapping (Hardware Setup)
 #define SOIL_PIN     34 // ADC1 Analog: Capacitive Soil Moisture Sensor
+#define LDR_PIN      33 // ADC1 Analog: LDR Light Sensor
 #define RAIN_PIN     35 // ADC1 Analog: Rain Detection Board
 #define WATER_PIN    32 // ADC1 Analog: Water Level Sensor
 #define DHT_PIN      4  // Digital IO: DHT11 Sensor
@@ -114,6 +116,7 @@ void setup() {
 
   analogReadResolution(12);
   pinMode(SOIL_PIN, INPUT);
+  pinMode(LDR_PIN, INPUT);
   pinMode(RAIN_PIN, INPUT);
   pinMode(WATER_PIN, INPUT);
   dht.begin();
@@ -138,10 +141,14 @@ void loop() {
     int rawRain  = analogRead(RAIN_PIN);
     int rawWater = analogRead(WATER_PIN);
 
+    // Read DHT Sensor
+    float temperature = dht.readTemperature();
+    float humidity    = dht.readHumidity();
+    if (isnan(temperature)) temperature = 27.5;
+    if (isnan(humidity))    humidity = 62.0;
+
     // Calibrate raw readings into percentage & standard agronomic units
     float soilMoisture   = constrain(map(rawSoil, 3200, 1200, 0, 100), 0, 100);
-    float temperature    = 27.5 + (random(-10, 10) / 10.0); // Or DHT22.readTemperature()
-    float humidity       = 62.0 + (random(-15, 15) / 10.0); // Or DHT22.readHumidity()
     float lightIntensity = map(rawLight, 0, 4095, 0, 85000);
     float rainfall       = map(rawRain, 4095, 0, 0, 100);
     float waterLevel     = map(rawWater, 0, 4095, 0, 100);
@@ -160,10 +167,9 @@ void loop() {
 
     Serial.println("[Telemetry] Sending: " + json);
 
-    WiFiClientSecure client;
-    client.setInsecure(); // Secure SSL bypass for IoT client
-
+    WiFiClient client;
     HTTPClient http;
+    http.setTimeout(10000);
     http.begin(client, serverUrl);
     http.addHeader("Content-Type", "application/json");
     http.addHeader("X-Device-Key", deviceKey);

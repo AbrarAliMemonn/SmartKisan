@@ -153,7 +153,7 @@ export default function IoTDashboard() {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Farm Telemetry Station
+              {deviceInfo?.deviceName || 'Farm Telemetry Station'}
             </h1>
             <span className="rounded-md bg-slate-900 px-2.5 py-0.5 font-mono text-xs font-semibold text-emerald-400 dark:bg-white/10">
               {deviceInfo?.deviceId || 'ESP32_FARM_1'}
@@ -208,7 +208,7 @@ export default function IoTDashboard() {
             <div className="text-xs text-amber-900 dark:text-amber-200">
               <p className="font-semibold text-sm">Hardware Node Awaiting Live Signal</p>
               <p className="mt-0.5 text-amber-800/90 dark:text-amber-300/80">
-                Physical station <strong>ESP32_FARM_1</strong> is currently not transmitting packets. All sensor channels are safely defaulting to <strong>0</strong> (simulated fake data is disabled). Turn on your ESP32 or click <em>&quot;Send Test Ping&quot;</em> to stream verified readings.
+                Physical station <strong>{deviceInfo?.deviceId || 'ESP32_FARM_1'}</strong> is currently not transmitting packets. All sensor channels are safely defaulting to <strong>0</strong> (simulated fake data is disabled). Turn on your ESP32 or click <em>&quot;Connect Hardware&quot;</em> to setup and stream verified readings.
               </p>
             </div>
           </div>

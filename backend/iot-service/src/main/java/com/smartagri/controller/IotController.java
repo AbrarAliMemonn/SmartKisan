@@ -16,13 +16,15 @@ public class IotController {
     private final SensorService sensorService;
 
     @GetMapping("/sensors")
-    public ResponseEntity<?> getSensors() {
-        return ResponseEntity.ok(sensorService.getAllSensors());
+    public ResponseEntity<?> getSensors(@RequestParam(required = false) String deviceId) {
+        return ResponseEntity.ok(sensorService.getAllSensors(deviceId));
     }
 
     @GetMapping("/sensors/{id}")
-    public ResponseEntity<?> getSensorById(@PathVariable String id) {
-        SensorReading reading = sensorService.getSensor(id);
+    public ResponseEntity<?> getSensorById(
+            @PathVariable String id,
+            @RequestParam(required = false) String deviceId) {
+        SensorReading reading = sensorService.getSensor(deviceId, id);
         if (reading == null) {
             return ResponseEntity.notFound().build();
         }
@@ -30,16 +32,18 @@ public class IotController {
     }
 
     @GetMapping("/history")
-    public ResponseEntity<?> getHistory(@RequestParam(required = false) String sensorId) {
+    public ResponseEntity<?> getHistory(
+            @RequestParam(required = false) String sensorId,
+            @RequestParam(required = false) String deviceId) {
         if (sensorId != null) {
-            return ResponseEntity.ok(sensorService.getHistory().getOrDefault(sensorId, java.util.List.of()));
+            return ResponseEntity.ok(sensorService.getHistory(deviceId).getOrDefault(sensorId, java.util.List.of()));
         }
-        return ResponseEntity.ok(sensorService.getHistory());
+        return ResponseEntity.ok(sensorService.getHistory(deviceId));
     }
 
     @GetMapping("/alerts")
-    public ResponseEntity<?> getAlerts() {
-        return ResponseEntity.ok(sensorService.getAlerts());
+    public ResponseEntity<?> getAlerts(@RequestParam(required = false) String deviceId) {
+        return ResponseEntity.ok(sensorService.getAlerts(deviceId));
     }
 
     /**

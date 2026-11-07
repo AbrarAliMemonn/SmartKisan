@@ -74,8 +74,8 @@ export default function LandingPage() {
   const { user, isAuthenticated, logout } = useAuthContext()
   const { cartItems, addToCart } = useStore()
 
-  // Live Hardware Telemetry Feed (ESP32_FARM_1)
-  const { readings, isHardwareLive, deviceInfo, refetchSensors } = useSensorFeed()
+  // Live Hardware Telemetry Feed (ESP32_FARM_1 Showcase)
+  const { readings, isHardwareLive, deviceInfo, refetchSensors } = useSensorFeed('ESP32_FARM_1')
   const [testingPing, setTestingPing] = useState(false)
 
   const handleHeroTestPing = async () => {
