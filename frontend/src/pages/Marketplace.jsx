@@ -954,9 +954,9 @@ export default function Marketplace() {
                       `/marketplace/product/${prod.id}`
                     )
                   }
-                  isWishlisted={isWishlisted(
-                    p.id
-                  )}
+                  isWishlisted={
+                    typeof isWishlisted === 'function' ? isWishlisted(p.id) : false
+                  }
                   onToggleWishlist={handleToggleWishlist}
                 />
               ))}
@@ -1016,17 +1016,19 @@ function ProductRail({
   toggleWishlist,
   isWishlisted,
 }) {
-  if (!products.length) return null
+  if (!products || !products.length) return null
 
   return (
     <div>
 
       <h2 className="font-semibold text-slate-900 dark:text-white flex items-center gap-2 mb-3">
 
-        <Icon
-          size={17}
-          className="text-primary"
-        />
+        {Icon && (
+          <Icon
+            size={17}
+            className="text-primary"
+          />
+        )}
 
         {title}
 
@@ -1048,10 +1050,10 @@ function ProductRail({
               }
               onBuyNow={onBuyNow}
               onView={onView}
-              isWishlisted={isWishlisted(
-                p.id
-              )}
-              onToggleWishlist={handleToggleWishlist}
+              isWishlisted={
+                typeof isWishlisted === 'function' ? isWishlisted(p.id) : false
+              }
+              onToggleWishlist={toggleWishlist}
             />
 
           </div>

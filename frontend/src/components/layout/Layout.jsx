@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import Header from './Header'
 import useStore from '../../store/useStore'
+import ErrorBoundary from '../common/ErrorBoundary'
 
 export default function Layout({ children }) {
   const { sidebarOpen } = useStore()
@@ -39,7 +40,11 @@ export default function Layout({ children }) {
           tabIndex={-1}
           className="flex-1 overflow-y-auto p-4 pb-safe outline-none sm:p-6 lg:p-8"
         >
-          <div className="mx-auto max-w-7xl">{children}</div>
+          <div className="mx-auto max-w-7xl">
+            <ErrorBoundary>
+              {children}
+            </ErrorBoundary>
+          </div>
         </main>
       </div>
     </div>

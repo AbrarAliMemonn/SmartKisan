@@ -460,7 +460,11 @@ export default function LandingPage() {
       setContactForm({ name: '', email: '', phone: '', message: '' })
     } catch (err) {
       console.error('Contact submit error:', err)
-      toast.error('Could not send message. Please email directly to abraralimemon23@gmail.com')
+      const errorMsg =
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        'Could not send message. Please try again or email directly to abraralimemon23@gmail.com'
+      toast.error(errorMsg)
     } finally {
       setContactSubmitting(false)
     }

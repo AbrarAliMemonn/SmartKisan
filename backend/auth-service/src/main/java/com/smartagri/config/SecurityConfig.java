@@ -47,6 +47,8 @@ public class SecurityConfig {
     // Public authentication endpoints
     private static final String[] PUBLIC_ENDPOINTS = {
             "/auth/**",
+            "/contact/**",
+            "/api/contact/**",
             "/oauth2/**",
             "/api/oauth2/**",
             "/login/**",
