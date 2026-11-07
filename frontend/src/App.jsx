@@ -117,10 +117,6 @@ function App() {
           }
         />
         <Route
-          path="/chatbot"
-          element={<Navigate to="/dashboard" replace />}
-        />
-        <Route
           path="/marketplace/cart"
           element={
             <ProtectedRoute>

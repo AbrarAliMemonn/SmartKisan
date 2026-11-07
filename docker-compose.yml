@@ -164,21 +164,6 @@ services:
       KAFKA_BROKER: kafka:9092
 
   # ========================================================
-  # Multilingual AgricultureBot Service
-  # ========================================================
-  chatbot-service:
-    build: ./backend/chatbot-service
-    container_name: smartkisan-chatbot
-    restart: always
-    ports:
-      - "8086:8086"
-    depends_on:
-      - eureka-server
-    environment:
-      SERVER_PORT: 8086
-      EUREKA_URL: http://eureka-server:8761/eureka
-
-  # ========================================================
   # Frontend (SmartKisan React 19 + Nginx)
   # ========================================================
   frontend:

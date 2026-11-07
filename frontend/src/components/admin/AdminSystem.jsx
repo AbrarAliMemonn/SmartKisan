@@ -751,7 +751,6 @@ const char* token = "${token}";
 
 // SmartKisan Cloud Telemetry Endpoint
 const char* serverURL = "https://smartkisan.online/api/v1/";
-// Or direct VM IP: "http://20.49.0.13:8080/api/v1/";
 
 // ------------ TIMING ------------
 const unsigned long interval = 2000; // Telemetry upload every 2s

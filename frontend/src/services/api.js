@@ -123,20 +123,6 @@ export const weatherAPI = {
 }
 
 // =========================================================
-// CHATBOT  ->  ChatbotController  (/chatbot)
-// =========================================================
-export const chatbotAPI = {
-  sendMessage: (message, history = [], language = 'en') =>
-    api.post('/chatbot/message', { message, history, language }),
-  diagnoseCrop: (formData) =>
-    api.post('/chatbot/diagnose', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    }),
-  getSuggestions: (language = 'en') =>
-    api.get('/chatbot/suggestions', { params: { language } }),
-}
-
-// =========================================================
 // MARKETPLACE  ->  ProductController, OrderController, SellerController
 // =========================================================
 export const marketplaceAPI = {
