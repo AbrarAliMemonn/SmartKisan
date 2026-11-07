@@ -1416,8 +1416,8 @@ export default function LandingPage() {
                     <MapPin className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-xs text-slate-400 font-semibold uppercase">Headquarters</p>
-                    <p className="text-sm font-medium text-white">Agriculture Research Corridor, Tando Jam Road, Hyderabad, Sindh</p>
+                    <p className="text-xs text-slate-400 font-semibold uppercase">Address</p>
+                    <p className="text-sm font-medium text-white">Tando Bago, Sindh, Pakistan</p>
                   </div>
                 </div>
 
@@ -1427,7 +1427,9 @@ export default function LandingPage() {
                   </div>
                   <div>
                     <p className="text-xs text-slate-400 font-semibold uppercase">Helpline</p>
-                    <p className="text-sm font-medium text-white">+92 300 1234567</p>
+                    <a href="tel:03242938640" className="text-sm font-medium text-white hover:text-emerald-400 transition-colors">
+                      03242938640
+                    </a>
                   </div>
                 </div>
 
