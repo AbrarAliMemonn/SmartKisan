@@ -271,6 +271,9 @@ export const iotAPI = {
   toggleIrrigation: (zone, status) => api.post('/iot/irrigation/toggle', { zone, status }),
   getIrrigationStatus: (params) => api.get('/iot/irrigation/status', { params }),
   getCropGuides: () => api.get('/crops/guides'),
+  addCropGuide: (data) => api.post('/crops/guides', data),
+  updateCropGuide: (id, data) => api.put(`/crops/guides/${id}`, data),
+  deleteCropGuide: (id) => api.delete(`/crops/guides/${id}`),
   getCropStatus: () => api.get('/crops/status'),
 }
 

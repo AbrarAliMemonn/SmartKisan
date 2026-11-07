@@ -8,7 +8,7 @@ import toast from 'react-hot-toast'
 import Button from '../common/Button'
 import Card from '../common/Card'
 import { Badge, ConfirmModal, EmptyState, Modal, SectionHeader } from './AdminUi'
-import { adminAPI } from '../../services/api'
+import { adminAPI, iotAPI } from '../../services/api'
 
 // =========================================================
 // 1. DEDICATED SENSORS FLEET MANAGER (REAL HARDWARE & TELEMETRY)
@@ -884,23 +884,66 @@ void loop() {
 // =========================================================
 // 2. CROPS DATABASE (CROP GUIDE)
 // =========================================================
-const CROPS = [
-  { id: 1, name: 'Rice', season: 'Kharif', duration: '120 days', waterReq: 'High' },
-  { id: 2, name: 'Wheat', season: 'Rabi', duration: '100 days', waterReq: 'Medium' },
-  { id: 3, name: 'Maize', season: 'Kharif', duration: '90 days', waterReq: 'Medium' },
-]
-
 function CropsList() {
-  const [items, setItems] = useState(CROPS)
+  const [items, setItems] = useState([])
+  const [loading, setLoading] = useState(true)
   const [form, setForm] = useState(null)
   const [toDelete, setToDelete] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
 
-  const save = (e) => {
+  const loadCrops = async () => {
+    try {
+      setLoading(true)
+      const res = await iotAPI.getCropGuides()
+      const data = Array.isArray(res.data) ? res.data : res.data?.data || []
+      setItems(data)
+    } catch (err) {
+      console.error('Failed to load crop database:', err)
+      toast.error('Failed to load crops from server')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    loadCrops()
+  }, [])
+
+  const save = async (e) => {
     e.preventDefault()
-    if (form.id) setItems((p) => p.map((i) => (i.id === form.id ? form : i)))
-    else setItems((p) => [...p, { ...form, id: Math.max(0, ...p.map((i) => i.id)) + 1 }])
-    toast.success(form.id ? 'Changes saved' : 'Crop added')
-    setForm(null)
+    try {
+      setSubmitting(true)
+      if (form.id) {
+        const res = await iotAPI.updateCropGuide(form.id, form)
+        const updated = res.data || form
+        setItems((prev) => prev.map((i) => (i.id === form.id ? updated : i)))
+        toast.success('Crop updated successfully')
+      } else {
+        const res = await iotAPI.addCropGuide(form)
+        const created = res.data || { ...form, id: Date.now() }
+        setItems((prev) => [...prev, created])
+        toast.success('Crop added to database')
+      }
+      setForm(null)
+    } catch (err) {
+      console.error('Failed to save crop:', err)
+      toast.error('Failed to save crop')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleDelete = async () => {
+    if (!toDelete) return
+    try {
+      await iotAPI.deleteCropGuide(toDelete.id)
+      setItems((prev) => prev.filter((i) => i.id !== toDelete.id))
+      toast.success('Crop deleted')
+      setToDelete(null)
+    } catch (err) {
+      console.error('Failed to delete crop:', err)
+      toast.error('Failed to delete crop')
+    }
   }
 
   return (
@@ -909,33 +952,44 @@ function CropsList() {
         title="Crop Database"
         subtitle="Crops shown to farmers in the Crop Guide."
         actions={
-          <Button size="sm" onClick={() => setForm({})} leftIcon={<Plus className="h-4 w-4" />}>
-            Add crop
-          </Button>
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={loadCrops} disabled={loading} leftIcon={<RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />}>
+              Refresh
+            </Button>
+            <Button size="sm" onClick={() => setForm({ image: '🌾', season: 'Kharif', waterReq: 'Medium' })} leftIcon={<Plus className="h-4 w-4" />}>
+              Add crop
+            </Button>
+          </div>
         }
       />
       <Card noPadding className="overflow-hidden">
-        {items.length === 0 ? (
+        {loading ? (
+          <div className="p-8 text-center text-sm text-slate-500">Loading crop database...</div>
+        ) : items.length === 0 ? (
           <EmptyState icon={Sprout} title="No crops yet" />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400">
                 <tr>
+                  <th className="px-5 py-3">Icon</th>
                   <th className="px-5 py-3">Crop</th>
                   <th className="px-5 py-3">Season</th>
                   <th className="px-5 py-3">Duration</th>
                   <th className="px-5 py-3">Water Need</th>
+                  <th className="px-5 py-3">Soil / Temp</th>
                   <th className="px-5 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-white/10">
                 {items.map((i) => (
                   <tr key={i.id} className="hover:bg-slate-50/70 dark:hover:bg-white/5">
-                    <td className="whitespace-nowrap px-5 py-3 font-semibold text-slate-900 dark:text-white">{i.name}</td>
+                    <td className="whitespace-nowrap px-5 py-3 text-xl">{i.image || '🌾'}</td>
+                    <td className="whitespace-nowrap px-5 py-3 font-semibold text-slate-900 dark:text-white">{i.name || i.crop}</td>
                     <td className="whitespace-nowrap px-5 py-3 text-slate-700 dark:text-slate-200">{i.season}</td>
                     <td className="whitespace-nowrap px-5 py-3 text-slate-700 dark:text-slate-200">{i.duration}</td>
-                    <td className="whitespace-nowrap px-5 py-3 text-slate-700 dark:text-slate-200">{i.waterReq}</td>
+                    <td className="whitespace-nowrap px-5 py-3 text-slate-700 dark:text-slate-200">{i.waterRequirement || i.waterReq}</td>
+                    <td className="whitespace-nowrap px-5 py-3 text-xs text-slate-500">{i.soilType || i.soil || 'Loamy'} • {i.tempRange || '20-30°C'}</td>
                     <td className="px-5 py-3">
                       <div className="flex justify-end gap-0.5">
                         <button onClick={() => setForm(i)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white" aria-label={`Edit ${i.name}`}>
@@ -957,30 +1011,43 @@ function CropsList() {
       <Modal open={Boolean(form)} onClose={() => setForm(null)} title={`${form?.id ? 'Edit' : 'Add'} Crop`}>
         {form && (
           <form onSubmit={save} className="space-y-4 px-5 py-5 text-sm">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Crop name</label>
-              <input required value={form.name || ''} onChange={(e) => setForm({ ...form, name: e.target.value })} className="input-field" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Crop name</label>
+                <input required value={form.name || form.crop || ''} onChange={(e) => setForm({ ...form, name: e.target.value, crop: e.target.value })} className="input-field" placeholder="e.g. Wheat" />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Icon / Emoji</label>
+                <input value={form.image || ''} onChange={(e) => setForm({ ...form, image: e.target.value })} className="input-field text-center text-lg" placeholder="e.g. 🌾, 🌽, 🌿" />
+              </div>
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Season</label>
-              <select required value={form.season || ''} onChange={(e) => setForm({ ...form, season: e.target.value })} className="input-field">
-                <option value="">Select...</option>
-                <option>Kharif</option>
-                <option>Rabi</option>
-                <option>Zaid</option>
-              </select>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Season</label>
+                <input required value={form.season || ''} onChange={(e) => setForm({ ...form, season: e.target.value })} className="input-field" placeholder="e.g. Rabi (Nov-Apr)" />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Duration</label>
+                <input required value={form.duration || ''} onChange={(e) => setForm({ ...form, duration: e.target.value })} className="input-field" placeholder="e.g. 100-120 days" />
+              </div>
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Duration</label>
-              <input required value={form.duration || ''} onChange={(e) => setForm({ ...form, duration: e.target.value })} className="input-field" placeholder="e.g. 100 days" />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Water need</label>
+                <input required value={form.waterRequirement || form.waterReq || ''} onChange={(e) => setForm({ ...form, waterRequirement: e.target.value, waterReq: e.target.value })} className="input-field" placeholder="e.g. Medium" />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Temperature</label>
+                <input value={form.tempRange || ''} onChange={(e) => setForm({ ...form, tempRange: e.target.value })} className="input-field" placeholder="e.g. 15-25°C" />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Soil type</label>
+                <input value={form.soilType || form.soil || ''} onChange={(e) => setForm({ ...form, soilType: e.target.value, soil: e.target.value })} className="input-field" placeholder="e.g. Loamy" />
+              </div>
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Water need</label>
-              <input required value={form.waterReq || ''} onChange={(e) => setForm({ ...form, waterReq: e.target.value })} className="input-field" placeholder="e.g. Medium" />
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-white/10">
               <Button type="button" variant="secondary" onClick={() => setForm(null)}>Cancel</Button>
-              <Button type="submit">{form.id ? 'Save changes' : 'Add crop'}</Button>
+              <Button type="submit" disabled={submitting}>{submitting ? 'Saving...' : form.id ? 'Save changes' : 'Add crop'}</Button>
             </div>
           </form>
         )}
@@ -989,14 +1056,10 @@ function CropsList() {
       <ConfirmModal
         open={Boolean(toDelete)}
         title="Delete Crop"
-        message={toDelete ? `Delete ${toDelete.name}? This cannot be undone.` : ''}
+        message={toDelete ? `Delete ${toDelete.name || toDelete.crop}? This will remove it from the Crop Guide.` : ''}
         confirmLabel="Delete"
         onClose={() => setToDelete(null)}
-        onConfirm={() => {
-          setItems((p) => p.filter((i) => i.id !== toDelete.id))
-          toast.success('Deleted')
-          setToDelete(null)
-        }}
+        onConfirm={handleDelete}
       />
     </div>
   )
