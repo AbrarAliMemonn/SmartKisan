@@ -1,9 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import {
   Activity, Wifi, WifiOff, Gauge, ShieldCheck, Cpu, Terminal,
   Sliders, CheckCircle2, AlertTriangle, RefreshCw, Layers, Droplet,
-  Play, Pause, HardDrive, Radio
+  Play, Pause, HardDrive, Radio, TrendingUp
 } from 'lucide-react'
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ReferenceLine
+} from 'recharts'
 import toast from 'react-hot-toast'
 import StatsCard from '../components/dashboard/StatsCard'
 import SensorCard from '../components/dashboard/SensorCard'
@@ -11,14 +24,38 @@ import WeatherWidget from '../components/dashboard/WeatherWidget'
 import CropStatus from '../components/dashboard/CropStatus'
 import Card from '../components/common/Card'
 import Button from '../components/common/Button'
-import { SkeletonCard } from '../components/common/Skeleton'
+import { SkeletonCard, SkeletonChart } from '../components/common/Skeleton'
 import { useSensorFeed } from '../hooks/useSensorFeed'
 import { sensorDefinitions } from '../utils/constants'
 import Esp32ConnectModal from '../components/dashboard/Esp32ConnectModal'
 import { iotAPI } from '../services/api'
 
+function CustomChartTooltip({ active, payload, label }) {
+  if (active && payload && payload.length) {
+    return (
+      <div className="rounded-xl border border-slate-200/80 bg-white/95 dark:border-white/10 dark:bg-slate-900/95 p-3 shadow-xl backdrop-blur-md text-xs space-y-1.5 min-w-[150px]">
+        <p className="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-white/10 pb-1">
+          {label}
+        </p>
+        {payload.map((entry, index) => (
+          <div key={`tooltip-${index}`} className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: entry.color }} />
+              <span className="text-slate-600 dark:text-slate-300 font-medium">{entry.name}:</span>
+            </div>
+            <span className="font-mono font-bold text-slate-900 dark:text-white">
+              {entry.value} {entry.unit || ''}
+            </span>
+          </div>
+        ))}
+      </div>
+    )
+  }
+  return null
+}
+
 export default function IoTDashboard() {
-  const { readings, isConnected, isHardwareLive, deviceInfo, refetchSensors } = useSensorFeed()
+  const { readings, history, isConnected, isHardwareLive, deviceInfo, refetchSensors } = useSensorFeed()
   const [loading, setLoading] = useState(true)
   const [showEspModal, setShowEspModal] = useState(false)
   const [zone1Pump, setZone1Pump] = useState(true)
@@ -26,8 +63,44 @@ export default function IoTDashboard() {
   const [autoMode, setAutoMode] = useState(true)
   const [testingPing, setTestingPing] = useState(false)
 
+  // Memoized historical telemetry trend for interactive visualization
+  const combinedTrend = useMemo(() => {
+    const rawList = history?.soilMoisture || []
+    if (rawList.length > 0) {
+      return rawList.map((point, i) => ({
+        time: point.time || '--:--',
+        moisture: point.value !== undefined ? Number(point.value) : Number(readings.soilMoisture || 0),
+        waterLevel: history.waterLevel?.[i]?.value !== undefined ? Number(history.waterLevel[i].value) : Number(readings.waterLevel || 0),
+        temperature: history.temperature?.[i]?.value !== undefined ? Number(history.temperature[i].value) : Number(readings.temperature || 0),
+        humidity: history.humidity?.[i]?.value !== undefined ? Number(history.humidity[i].value) : Number(readings.humidity || 0),
+      }))
+    }
+    // Baseline points to prevent layout collapse before first telemetry stream packets arrive
+    const now = new Date()
+    return Array.from({ length: 6 }).map((_, idx) => {
+      const d = new Date(now.getTime() - (5 - idx) * 5000)
+      const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      return {
+        time,
+        moisture: Number(readings.soilMoisture || 0),
+        waterLevel: Number(readings.waterLevel || 0),
+        temperature: Number(readings.temperature || 0),
+        humidity: Number(readings.humidity || 0),
+      }
+    })
+  }, [history, readings])
+
   useEffect(() => {
     const t = setTimeout(() => setLoading(false), 500)
+    iotAPI.getIrrigationStatus()
+      .then((res) => {
+        const data = res?.data
+        if (data) {
+          if (typeof data.zone1Active === 'boolean') setZone1Pump(data.zone1Active)
+          if (typeof data.zone2Active === 'boolean') setZone2Pump(data.zone2Active)
+        }
+      })
+      .catch(() => {})
     return () => clearTimeout(t)
   }, [])
 
@@ -79,6 +152,7 @@ export default function IoTDashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
         </div>
+        <SkeletonChart />
       </div>
     )
   }
@@ -270,7 +344,164 @@ export default function IoTDashboard() {
         </div>
       </div>
 
-      {/* REAL HARDWARE ENGINEERING PANELS (Replaced fake AI trend graphs) */}
+      {/* Real-time Telemetry Analytics & Trend Charts */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+            <TrendingUp size={18} className="text-emerald-600" />
+            Live Telemetry Analytics &amp; Dynamics
+          </h2>
+          <span className="text-xs text-slate-500 font-mono flex items-center gap-1.5">
+            <span className={`w-2 h-2 rounded-full ${isHardwareLive ? 'bg-emerald-500 animate-ping' : 'bg-slate-400'}`} />
+            {isHardwareLive ? 'Live Hardware Ingestion' : 'Standby / Baseline Mode'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Chart 1: Soil Moisture & Reservoir Level Dynamics */}
+          <Card className="overflow-hidden">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b border-slate-100 dark:border-white/10 pb-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                    Soil Moisture &amp; Reservoir Dynamics
+                  </h3>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Volumetric soil moisture vs water tank storage with automated irrigation thresholds
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-500/20 dark:bg-emerald-950/40 dark:text-emerald-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Auto Threshold: 30%–40%
+                </span>
+              </div>
+            </div>
+
+            <div className="h-[280px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={combinedTrend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="moistureGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
+                      <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
+                    </linearGradient>
+                    <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#0284c7" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#0284c7" stopOpacity={0.0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.08} />
+                  <XAxis dataKey="time" tick={{ fontSize: 11 }} stroke="#94a3b8" />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} stroke="#94a3b8" tickFormatter={(v) => `${v}%`} />
+                  <Tooltip content={<CustomChartTooltip />} />
+                  <Legend
+                    verticalAlign="top"
+                    align="right"
+                    height={24}
+                    iconType="circle"
+                    wrapperStyle={{ fontSize: '11px', paddingBottom: '8px' }}
+                  />
+                  <ReferenceLine
+                    y={30}
+                    stroke="#ef4444"
+                    strokeDasharray="3 3"
+                    label={{ value: 'Dry Trigger (30%)', position: 'insideTopLeft', fill: '#ef4444', fontSize: 10 }}
+                  />
+                  <ReferenceLine
+                    y={40}
+                    stroke="#10b981"
+                    strokeDasharray="3 3"
+                    label={{ value: 'Target Saturation (40%)', position: 'insideTopLeft', fill: '#10b981', fontSize: 10 }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="moisture"
+                    name="Soil Moisture"
+                    unit="%"
+                    stroke="#10b981"
+                    strokeWidth={2.5}
+                    fill="url(#moistureGrad)"
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="waterLevel"
+                    name="Reservoir Level"
+                    unit="%"
+                    stroke="#0284c7"
+                    strokeWidth={2}
+                    fill="url(#waterGrad)"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+
+          {/* Chart 2: Microclimate Dynamics (Temperature & Humidity) */}
+          <Card className="overflow-hidden">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b border-slate-100 dark:border-white/10 pb-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <div className="w-2.5 h-2.5 rounded-full bg-orange-500" />
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                    Field Microclimate Dynamics
+                  </h3>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Continuous ambient temperature and relative humidity tracking (DHT11 sensor)
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-orange-50 text-orange-700 ring-1 ring-inset ring-orange-500/20 dark:bg-orange-950/40 dark:text-orange-300">
+                  DHT11 1-Wire Bus
+                </span>
+              </div>
+            </div>
+
+            <div className="h-[280px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={combinedTrend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.08} />
+                  <XAxis dataKey="time" tick={{ fontSize: 11 }} stroke="#94a3b8" />
+                  <YAxis domain={['auto', 'auto']} tick={{ fontSize: 11 }} stroke="#94a3b8" />
+                  <Tooltip content={<CustomChartTooltip />} />
+                  <Legend
+                    verticalAlign="top"
+                    align="right"
+                    height={24}
+                    iconType="circle"
+                    wrapperStyle={{ fontSize: '11px', paddingBottom: '8px' }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="temperature"
+                    name="Temperature"
+                    unit="°C"
+                    stroke="#f97316"
+                    strokeWidth={2.5}
+                    dot={{ r: 3, fill: '#f97316' }}
+                    activeDot={{ r: 5 }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="humidity"
+                    name="Humidity"
+                    unit="%"
+                    stroke="#0284c7"
+                    strokeWidth={2.5}
+                    dot={{ r: 3, fill: '#0284c7' }}
+                    activeDot={{ r: 5 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+        </div>
+      </div>
+
+      {/* HARDWARE ENGINEERING PANELS */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Panel 1: Hardware ADC & Channel Diagnostics Table */}
         <Card className="lg:col-span-2">

@@ -18,6 +18,7 @@ import java.util.Map;
 public class ProductResponse {
     private Long id;
     private Long sellerId;
+    private Long sellerUserId;
     private String sellerShopName;
     private String title;
     private String description;

@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import webSocketService from '../services/websocket'
 
 export const useWebSocket = (event, handler) => {
   const [isConnected, setIsConnected] = useState(false)
+  const handlerRef = useRef(handler)
+  handlerRef.current = handler
 
   useEffect(() => {
     webSocketService.connect()
@@ -13,18 +15,22 @@ export const useWebSocket = (event, handler) => {
     webSocketService.on('connected', handleConnect)
     webSocketService.on('disconnected', handleDisconnect)
     
-    if (event && handler) {
-      webSocketService.on(event, handler)
+    const eventHandler = (data) => {
+      handlerRef.current?.(data)
+    }
+
+    if (event) {
+      webSocketService.on(event, eventHandler)
     }
     
     return () => {
-      if (event && handler) {
-        webSocketService.off(event, handler)
+      if (event) {
+        webSocketService.off(event, eventHandler)
       }
       webSocketService.off('connected', handleConnect)
       webSocketService.off('disconnected', handleDisconnect)
     }
-  }, [event, handler])
+  }, [event])
 
   return { isConnected, send: webSocketService.send.bind(webSocketService) }
 }

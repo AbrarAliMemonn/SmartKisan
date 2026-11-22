@@ -241,6 +241,7 @@ export const productFromResponse = (p = {}) => {
   return {
     id: p.id,
     sellerId: p.sellerId,                 // SellerProfile id — used as OrderRequest.sellerId
+    sellerUserId: p.sellerUserId,         // Owner user ID for direct messaging
     sellerName: p.sellerShopName,
     title: p.title,
     description: p.description || '',

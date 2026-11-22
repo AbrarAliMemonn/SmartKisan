@@ -1,6 +1,16 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import * as Icons from 'lucide-react'
-import { Wifi, WifiOff, AlertTriangle, RadioTower, Radio, Cpu, Terminal, CheckCircle2, ShieldCheck } from 'lucide-react'
+import { Wifi, WifiOff, AlertTriangle, RadioTower, Radio, Cpu, Terminal, CheckCircle2, ShieldCheck, TrendingUp } from 'lucide-react'
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ReferenceLine
+} from 'recharts'
 import Card from '../components/common/Card'
 import { useSensorFeed } from '../hooks/useSensorFeed'
 import { sensorDefinitions } from '../utils/constants'
@@ -12,6 +22,26 @@ function statusOf(value, thresholds, isHardwareLive) {
   return 'normal'
 }
 
+function LiveChartTooltip({ active, payload, label, unit }) {
+  if (active && payload && payload.length) {
+    return (
+      <div className="rounded-xl border border-slate-200/80 bg-white/95 dark:border-white/10 dark:bg-slate-900/95 p-2.5 shadow-xl backdrop-blur-md text-xs space-y-1">
+        <p className="font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-white/10 pb-1">
+          {label}
+        </p>
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full" style={{ backgroundColor: payload[0].color }} />
+          <span className="text-slate-600 dark:text-slate-300">{payload[0].name}:</span>
+          <span className="font-mono font-bold text-slate-900 dark:text-white">
+            {payload[0].value} {unit}
+          </span>
+        </div>
+      </div>
+    )
+  }
+  return null
+}
+
 export default function LiveMonitoring() {
   const { readings, history, isConnected, isHardwareLive } = useSensorFeed()
   const [selected, setSelected] = useState(sensorDefinitions[0].id)
@@ -19,6 +49,19 @@ export default function LiveMonitoring() {
   const activeSensor = sensorDefinitions.find((s) => s.id === selected) || sensorDefinitions[0]
   const ActiveIcon = Icons[activeSensor.icon] || Icons.Activity
   const chartData = history[selected] || []
+
+  const displayChartData = useMemo(() => {
+    if (chartData.length > 0) return chartData
+    const now = new Date()
+    const currentVal = isHardwareLive ? Number(readings[selected] || 0) : 0
+    return Array.from({ length: 6 }).map((_, idx) => {
+      const d = new Date(now.getTime() - (5 - idx) * 5000)
+      return {
+        time: d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        value: currentVal,
+      }
+    })
+  }, [chartData, readings, selected, isHardwareLive])
 
   return (
     <div className="space-y-6">
@@ -184,7 +227,49 @@ export default function LiveMonitoring() {
           </div>
         </div>
 
-        {/* Streaming Telemetry Packets Log (Tabular, zero-graph) */}
+        {/* Real-time Hardware Waveform Stream */}
+        <div className="my-5 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.02] p-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <TrendingUp size={16} style={{ color: activeSensor.color }} />
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                {activeSensor.name} Live Telemetry Oscilloscope
+              </h4>
+            </div>
+            <div className="flex items-center gap-2 text-[11px] font-mono text-slate-500">
+              <span>Thresholds: {activeSensor.thresholds.low}–{activeSensor.thresholds.high} {activeSensor.unit}</span>
+            </div>
+          </div>
+
+          <div className="h-[220px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={displayChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="liveSensorGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={activeSensor.color} stopOpacity={0.4} />
+                    <stop offset="95%" stopColor={activeSensor.color} stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.08} />
+                <XAxis dataKey="time" tick={{ fontSize: 10 }} stroke="#94a3b8" />
+                <YAxis domain={[activeSensor.min ?? 0, activeSensor.max ?? 100]} tick={{ fontSize: 10 }} stroke="#94a3b8" />
+                <Tooltip content={<LiveChartTooltip unit={activeSensor.unit} />} />
+                <ReferenceLine y={activeSensor.thresholds.low} stroke="#f59e0b" strokeDasharray="3 3" />
+                <ReferenceLine y={activeSensor.thresholds.high} stroke="#ef4444" strokeDasharray="3 3" />
+                <Area
+                  type="monotone"
+                  dataKey="value"
+                  name={activeSensor.name}
+                  stroke={activeSensor.color}
+                  strokeWidth={2.5}
+                  fill="url(#liveSensorGrad)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Streaming Telemetry Packets Log */}
         <div className="mt-4 rounded-xl border border-slate-200/80 dark:border-white/10 overflow-hidden">
           <div className="bg-slate-100/70 dark:bg-white/5 px-4 py-2.5 flex items-center justify-between border-b border-slate-200/80 dark:border-white/10">
             <div className="flex items-center gap-2">

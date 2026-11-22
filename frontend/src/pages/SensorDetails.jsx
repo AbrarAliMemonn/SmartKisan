@@ -1,6 +1,16 @@
 import { useMemo, useState } from 'react'
 import * as Icons from 'lucide-react'
-import { Download, Cpu, Terminal, ShieldCheck, Activity } from 'lucide-react'
+import { Download, Cpu, Terminal, ShieldCheck, Activity, TrendingUp } from 'lucide-react'
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ReferenceLine
+} from 'recharts'
 import Card from '../components/common/Card'
 import Button from '../components/common/Button'
 import SearchableTable from '../components/common/SearchableTable'
@@ -27,11 +37,45 @@ function statusOf(value, thresholds) {
   }
 }
 
+function DetailChartTooltip({ active, payload, label, unit }) {
+  if (active && payload && payload.length) {
+    return (
+      <div className="rounded-xl border border-slate-200/80 bg-white/95 dark:border-white/10 dark:bg-slate-900/95 p-2.5 shadow-xl backdrop-blur-md text-xs space-y-1">
+        <p className="font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-white/10 pb-1">
+          {label}
+        </p>
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full" style={{ backgroundColor: payload[0].color }} />
+          <span className="text-slate-600 dark:text-slate-300">{payload[0].name}:</span>
+          <span className="font-mono font-bold text-slate-900 dark:text-white">
+            {payload[0].value} {unit}
+          </span>
+        </div>
+      </div>
+    )
+  }
+  return null
+}
+
 export default function SensorDetails() {
   const { readings, history } = useSensorFeed()
   const [selected, setSelected] = useState(sensorDefinitions[0].id)
   const sensor = sensorDefinitions.find((s) => s.id === selected)
   const Icon = Icons[sensor.icon] || Icons.Activity
+
+  const chartData = useMemo(() => {
+    const list = history[selected] || []
+    if (list.length > 0) return list
+    const now = new Date()
+    const val = Number(readings[selected] || 0)
+    return Array.from({ length: 6 }).map((_, idx) => {
+      const d = new Date(now.getTime() - (5 - idx) * 5000)
+      return {
+        time: d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        value: val,
+      }
+    })
+  }, [history, selected, readings])
 
   const tableData = useMemo(() => {
     return (history[selected] || [])
@@ -236,6 +280,50 @@ export default function SensorDetails() {
                   </p>
                 </div>
               </div>
+            </div>
+          </Card>
+
+          {/* Real-time Sensor Waveform Trend */}
+          <Card className="overflow-hidden">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b border-slate-100 dark:border-white/10 pb-3">
+              <div className="flex items-center gap-2">
+                <TrendingUp size={18} style={{ color: sensor.color }} />
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                  {sensor.name} Continuous Telemetry Trend
+                </h3>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-xs px-2.5 py-1 rounded bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300">
+                  Target Range: <strong className="text-slate-900 dark:text-white">{sensor.thresholds.low} – {sensor.thresholds.high} {sensor.unit}</strong>
+                </span>
+              </div>
+            </div>
+
+            <div className="h-[260px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="detailSensorGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={sensor.color} stopOpacity={0.4} />
+                      <stop offset="95%" stopColor={sensor.color} stopOpacity={0.0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.08} />
+                  <XAxis dataKey="time" tick={{ fontSize: 11 }} stroke="#94a3b8" />
+                  <YAxis domain={[sensor.min ?? 0, sensor.max ?? 100]} tick={{ fontSize: 11 }} stroke="#94a3b8" />
+                  <Tooltip content={<DetailChartTooltip unit={sensor.unit} />} />
+                  <ReferenceLine y={sensor.thresholds.low} stroke="#f59e0b" strokeDasharray="3 3" label={{ value: `Min (${sensor.thresholds.low})`, position: 'insideTopLeft', fill: '#f59e0b', fontSize: 10 }} />
+                  <ReferenceLine y={sensor.thresholds.high} stroke="#ef4444" strokeDasharray="3 3" label={{ value: `Max (${sensor.thresholds.high})`, position: 'insideTopLeft', fill: '#ef4444', fontSize: 10 }} />
+                  <Area
+                    type="monotone"
+                    dataKey="value"
+                    name={sensor.name}
+                    stroke={sensor.color}
+                    strokeWidth={2.5}
+                    fill="url(#detailSensorGrad)"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
           </Card>
 

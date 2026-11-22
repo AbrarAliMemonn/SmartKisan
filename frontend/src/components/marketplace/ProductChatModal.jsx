@@ -23,44 +23,77 @@ export default function ProductChatModal({ isOpen, onClose, product, seller }) {
     }
   })()
 
-  const recipientId = seller?.userId || seller?.id || product?.sellerId
+  const recipientId = seller?.userId || product?.sellerUserId || seller?.id || product?.sellerId
   const recipientName = seller?.businessName || seller?.storeName || product?.sellerName || 'Seller'
 
   useEffect(() => {
     if (!isOpen || !recipientId) return
 
-    loadHistory()
+    // Ensure socket connection is alive
+    try {
+      websocketService.connect()
+    } catch {}
+
+    loadHistory(true)
 
     const handleIncomingMessage = (newMsg) => {
-      if (
-        (newMsg.senderId === recipientId && newMsg.recipientId === currentUser?.id) ||
-        (newMsg.senderId === currentUser?.id && newMsg.recipientId === recipientId)
-      ) {
-        setMessages((prev) => [...prev, newMsg])
+      const sid = String(newMsg.senderId)
+      const rid = String(newMsg.recipientId)
+      const myId = String(currentUser?.id)
+      const targetId = String(recipientId)
+      const altTargetId = product?.sellerUserId ? String(product.sellerUserId) : null
+
+      const isForThisChat =
+        (sid === targetId && rid === myId) ||
+        (sid === myId && rid === targetId) ||
+        (altTargetId && ((sid === altTargetId && rid === myId) || (sid === myId && rid === altTargetId)))
+
+      if (isForThisChat) {
+        setMessages((prev) => {
+          if (newMsg.id && prev.some((m) => m.id === newMsg.id)) return prev
+          return [...prev, newMsg]
+        })
       }
     }
 
     websocketService.on('chatMessage', handleIncomingMessage)
 
+    // Gentle 3-second background polling while open
+    const pollTimer = setInterval(() => {
+      loadHistory(false)
+    }, 3000)
+
     return () => {
+      clearInterval(pollTimer)
       websocketService.off('chatMessage', handleIncomingMessage)
     }
-  }, [isOpen, recipientId, product?.id])
+  }, [isOpen, recipientId, product?.id, product?.sellerUserId])
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
-  const loadHistory = async () => {
-    setLoading(true)
+  const loadHistory = async (showSpinner = false) => {
+    if (showSpinner) setLoading(true)
     try {
       const res = await chatAPI.getHistory(recipientId, product?.id)
       const data = res?.data?.data || res?.data || []
-      setMessages(Array.isArray(data) ? data : [])
+      if (Array.isArray(data)) {
+        setMessages((prev) => {
+          if (prev.length === data.length) {
+            const prevLast = prev[prev.length - 1]
+            const dataLast = data[data.length - 1]
+            if (prevLast?.id === dataLast?.id && prevLast?.message === dataLast?.message) {
+              return prev
+            }
+          }
+          return data
+        })
+      }
     } catch (err) {
-      console.error('Failed to load chat history', err)
+      if (showSpinner) console.error('Failed to load chat history', err)
     } finally {
-      setLoading(false)
+      if (showSpinner) setLoading(false)
     }
   }
 

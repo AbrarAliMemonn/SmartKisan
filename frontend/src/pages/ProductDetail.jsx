@@ -616,7 +616,7 @@ export default function ProductDetail() {
         product={product}
         seller={{
           id: product.sellerId,
-          userId: product.sellerId,
+          userId: product.sellerUserId || product.sellerId,
           businessName: product.sellerName,
         }}
       />

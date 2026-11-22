@@ -347,6 +347,7 @@ public class ProductServiceImpl implements ProductService {
         return ProductResponse.builder()
                 .id(p.getId())
                 .sellerId(p.getSeller().getId())
+                .sellerUserId(p.getSeller().getUserId())
                 .sellerShopName(p.getSeller().getShopName())
                 .title(p.getTitle())
                 .description(p.getDescription())

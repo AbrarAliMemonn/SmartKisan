@@ -103,22 +103,28 @@ export default function SellerDashboard() {
   const [conversationsLoading, setConversationsLoading] = useState(false)
   const [activeChatTarget, setActiveChatTarget] = useState(null)
 
-  const loadConversations = async () => {
-    setConversationsLoading(true)
+  const loadConversations = async (isInitial = false) => {
+    if (isInitial) setConversationsLoading(true)
     try {
       const res = await chatAPI.getConversations()
       const convs = res?.data?.data || res?.data || []
       setConversations(Array.isArray(convs) ? convs : [])
     } catch (err) {
-      console.error('Failed to load conversations', err)
+      if (isInitial) console.error('Failed to load conversations', err)
     } finally {
-      setConversationsLoading(false)
+      if (isInitial) setConversationsLoading(false)
     }
   }
 
   useEffect(() => {
     if (isSeller && tab === 'payments') loadPayments()
-    if (isSeller && tab === 'messages') loadConversations()
+    if (isSeller && tab === 'messages') {
+      loadConversations(true)
+      const timer = setInterval(() => {
+        loadConversations(false)
+      }, 5000)
+      return () => clearInterval(timer)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isSeller, tab])
 
@@ -706,7 +712,7 @@ export default function SellerDashboard() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={loadConversations}
+                  onClick={() => loadConversations(true)}
                   loading={conversationsLoading}
                 >
                   <RefreshCw size={14} /> Refresh
