@@ -32,6 +32,7 @@ const SEARCH_TARGETS = [
   { label: 'Seller Dashboard', path: '/marketplace/seller', hint: 'Listings, orders and payments', words: 'sell listings payouts', sellerOnly: true },
   { label: 'Profile', path: '/profile', hint: 'Your account details', words: 'account password avatar' },
   { label: 'Settings', path: '/settings', hint: 'Theme, alerts and units', words: 'preferences dark mode notifications' },
+  { label: 'About Project / Team', path: '/about', hint: 'FYP University of Sindh Laar Campus Badin', words: 'about fyp university sindh abrar abu hurera team' },
   { label: 'Admin Panel', path: '/admin', hint: 'Users, approvals, system', words: 'users moderation sellers', adminOnly: true },
 ]
 

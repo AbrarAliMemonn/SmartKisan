@@ -47,6 +47,8 @@ import {
   Camera,
   Trash2,
   Activity,
+  GraduationCap,
+  Users,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import useStore from '../store/useStore'
@@ -1347,49 +1349,164 @@ export default function LandingPage() {
       </section>
 
       {/* =========================================================
-          ABOUT US SECTION - Grounded in University FYP Engineering
+          ABOUT US & FYP CREDENTIALS SECTION
+          University of Sindh, Laar Campus Badin - Dept of CS
       ========================================================= */}
-      <section id="about" className="py-16 sm:py-24 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div className="space-y-6">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3.5 py-1 text-xs font-mono font-bold text-emerald-800">
-              <Sprout className="h-3.5 w-3.5" />
-              <span>PROJECT BACKGROUND &amp; FIELD RESEARCH</span>
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
-              Tackling Canal Water Scarcity &amp; Input Costs in the Indus Basin
+      <section id="about" className="py-20 sm:py-28 bg-gradient-to-b from-slate-50 via-white to-slate-50 border-y border-slate-200/80">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-14">
+          
+          {/* Institutional Heading & Badge */}
+          <div className="text-center max-w-3xl mx-auto space-y-4">
+            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 border border-emerald-300 px-4 py-1.5 text-xs font-bold text-emerald-900 shadow-sm">
+              <GraduationCap className="h-4 w-4 text-emerald-700" />
+              <span>FINAL YEAR PROJECT (FYP) • UNIVERSITY OF SINDH</span>
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight">
+              About SmartKisan &amp; Project Creators
             </h2>
-            <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
-              Developed as an applied engineering Final Year Project (FYP), SmartKisan addresses critical challenges faced by smallholder farmers across Sindh and Punjab: rotational canal water rationing (Warabandi), soaring tubewell electricity and diesel tariffs, and unfair market pricing driven by middlemen (arhtis).
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+              SmartKisan is an academic and applied engineering Final Year Project (FYP) conceptualized, architected, and engineered by <strong className="text-slate-900 font-semibold">Abu Hurera</strong> and <strong className="text-slate-900 font-semibold">Abrar Ali</strong> from the <strong className="text-slate-900 font-semibold">Department of Computer Science</strong> at the <strong className="text-emerald-700 font-bold">University of Sindh, Laar Campus Badin</strong>.
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 font-sans">
-              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <ShieldCheck className="h-7 w-7 text-emerald-600 mb-2" />
-                <h4 className="font-bold text-slate-900 text-sm">Direct Mandi Disintermediation</h4>
-                <p className="text-xs text-slate-500 mt-1">Saves farmers an estimated 8-12% commission by connecting certified suppliers and growers directly.</p>
+          </div>
+
+          {/* University Credential Card */}
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+            <div className="flex flex-col md:flex-row items-center gap-6 sm:gap-8">
+              <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-slate-50 p-2 ring-1 ring-slate-200">
+                <img
+                  src="/images/uos_logo.png"
+                  alt="University of Sindh Logo"
+                  className="h-full w-full object-contain"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <Cpu className="h-7 w-7 text-slate-800 mb-2" />
-                <h4 className="font-bold text-slate-900 text-sm">Closed-Loop Precision Irrigation</h4>
-                <p className="text-xs text-slate-500 mt-1">Stops over-watering by triggering solenoid valves solely when root-zone capacitive moisture falls below calibrated thresholds.</p>
+              <div className="flex-1 text-center md:text-left space-y-2">
+                <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                  <span className="rounded-md bg-emerald-100 px-2.5 py-0.5 text-xs font-mono font-bold text-emerald-800">
+                    BS (Computer Science) FYP
+                  </span>
+                  <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-mono text-slate-700">
+                    Session 2021–2025
+                  </span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-bold text-slate-900">
+                  University of Sindh, Laar Campus Badin
+                </h3>
+                <p className="text-sm font-semibold text-emerald-700">
+                  Department of Computer Science • Center for Agro-Informatics &amp; Embedded IoT Systems
+                </p>
+                <p className="text-xs text-slate-500 pt-1 leading-relaxed">
+                  Designed specifically to solve agricultural bottlenecks in District Badin, Tando Bago, and lower Sindh: canal water rationing (Warabandi), escalating tube-well fuel expenses, soil salinity management, and disintermediation of agricultural input supply chains.
+                </p>
               </div>
             </div>
           </div>
 
-          <div className="relative rounded-2xl overflow-hidden shadow-xl border border-slate-200">
-            <img
-              src="https://images.unsplash.com/photo-1592982537447-7440770cbfc9?w=900"
-              alt="Pakistani Agriculture and Irrigation"
-              className="w-full h-[260px] sm:h-[400px] object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent flex items-end p-6">
-              <div className="text-white space-y-1">
-                <p className="text-[11px] font-mono font-semibold uppercase tracking-wider text-emerald-400">Indus Basin Agri Corridor</p>
-                <h3 className="text-lg font-bold">Sindh &amp; Punjab Agro-Climatic Pilot</h3>
-                <p className="text-xs text-slate-300">Calibrated for cotton, basmati rice, sugarcane, and high-yield wheat cultivars.</p>
+          {/* Creators Cards Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {/* Abrar Ali Card */}
+            <div className="group rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col sm:flex-row items-center sm:items-start gap-6">
+              <div className="relative shrink-0">
+                <div className="h-32 w-32 sm:h-36 sm:w-36 rounded-2xl overflow-hidden ring-4 ring-emerald-500/20 shadow-lg bg-slate-100">
+                  <img
+                    src="/images/team/abrar_ali.jpg"
+                    alt="Abrar Ali - FYP Creator"
+                    className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
+                <span className="absolute -bottom-2 -right-2 rounded-full bg-emerald-600 p-1.5 text-white shadow-md">
+                  <CheckCircle2 className="h-4 w-4" />
+                </span>
+              </div>
+              <div className="space-y-3 text-center sm:text-left flex-1">
+                <div>
+                  <div className="inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 font-mono mb-1">
+                    FYP Co-Creator &amp; Lead Engineer
+                  </div>
+                  <h3 className="text-2xl font-bold text-slate-900">Abrar Ali</h3>
+                  <p className="text-xs font-semibold text-emerald-700">
+                    Dept. of Computer Science, University of Sindh Laar Campus Badin
+                  </p>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Full-stack software architect and IoT hardware developer. Engineered the Dual-MCU telemetry pipeline (ESP32 Gateway + Arduino Uno), Spring Boot microservices, real-time telemetry websockets, and responsive cloud web application.
+                </p>
+                <div className="pt-1 flex flex-wrap justify-center sm:justify-start gap-1.5 text-[11px] font-mono text-slate-600">
+                  <span className="rounded bg-slate-100 px-2 py-0.5">Dual-MCU IoT</span>
+                  <span className="rounded bg-slate-100 px-2 py-0.5">Spring Boot</span>
+                  <span className="rounded bg-slate-100 px-2 py-0.5">React 19</span>
+                  <span className="rounded bg-slate-100 px-2 py-0.5">Azure Cloud</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Abu Hurera Card */}
+            <div className="group rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col sm:flex-row items-center sm:items-start gap-6">
+              <div className="relative shrink-0">
+                <div className="h-32 w-32 sm:h-36 sm:w-36 rounded-2xl overflow-hidden ring-4 ring-blue-500/20 shadow-lg bg-gradient-to-br from-blue-50 to-indigo-100 flex flex-col items-center justify-center p-3 text-center">
+                  <Users className="h-10 w-10 text-blue-600 mb-1" />
+                  <span className="text-[10px] font-mono font-bold text-slate-500">Photo Updating Soon</span>
+                </div>
+                <span className="absolute -bottom-2 -right-2 rounded-full bg-blue-600 p-1.5 text-white shadow-md">
+                  <CheckCircle2 className="h-4 w-4" />
+                </span>
+              </div>
+              <div className="space-y-3 text-center sm:text-left flex-1">
+                <div>
+                  <div className="inline-block rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-800 font-mono mb-1">
+                    FYP Co-Creator &amp; System Architect
+                  </div>
+                  <h3 className="text-2xl font-bold text-slate-900">Abu Hurera</h3>
+                  <p className="text-xs font-semibold text-blue-700">
+                    Dept. of Computer Science, University of Sindh Laar Campus Badin
+                  </p>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  System analyst and agronomic workflow researcher. Led field surveys across Badin agricultural lands, researched soil moisture dynamics, designed multi-user workflows, and structured the decentralized direct-to-farmer marketplace.
+                </p>
+                <div className="pt-1 flex flex-wrap justify-center sm:justify-start gap-1.5 text-[11px] font-mono text-slate-600">
+                  <span className="rounded bg-slate-100 px-2 py-0.5">Agri Research</span>
+                  <span className="rounded bg-slate-100 px-2 py-0.5">System Design</span>
+                  <span className="rounded bg-slate-100 px-2 py-0.5">Marketplace Flow</span>
+                  <span className="rounded bg-slate-100 px-2 py-0.5">Field Pilot</span>
+                </div>
               </div>
             </div>
           </div>
+
+          {/* Project Pillars / Scope Highlights */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-2">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3 shadow-sm">
+              <div className="h-10 w-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-800 font-bold">
+                01
+              </div>
+              <h4 className="font-bold text-slate-900 text-base">Closed-Loop Precision Irrigation</h4>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Automated solenoid valves actuate strictly when capacitive soil probes detect low moisture (&lt;30%), preventing the rampant 35-40% water waste caused by flood irrigation.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3 shadow-sm">
+              <div className="h-10 w-10 rounded-xl bg-blue-100 flex items-center justify-center text-blue-800 font-bold">
+                02
+              </div>
+              <h4 className="font-bold text-slate-900 text-base">Direct Agro-Marketplace</h4>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Empowering farmers in Badin, Tando Bago, and surrounding areas to trade certified seeds, fertilizers, and smart equipment directly without exploitative middleman commission.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3 shadow-sm">
+              <div className="h-10 w-10 rounded-xl bg-amber-100 flex items-center justify-center text-amber-800 font-bold">
+                03
+              </div>
+              <h4 className="font-bold text-slate-900 text-base">Open-Meteo &amp; Crop Intelligence</h4>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Real-time regional weather tracking combined with localized soil and irrigation guidelines calibrated for cotton, wheat, sugarcane, and rice crops.
+              </p>
+            </div>
+          </div>
+
         </div>
       </section>
 

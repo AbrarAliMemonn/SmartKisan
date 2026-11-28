@@ -27,6 +27,7 @@ const LiveMonitoring = lazy(() => import('./pages/LiveMonitoring'))
 const SensorDetails = lazy(() => import('./pages/SensorDetails'))
 const UserProfile = lazy(() => import('./pages/UserProfile'))
 const Settings = lazy(() => import('./pages/Settings'))
+const AboutPage = lazy(() => import('./pages/AboutPage'))
 
 function PageFallback() {
   return <Loader fullScreen label="Loading SmartKisan..." />
@@ -79,6 +80,14 @@ function App() {
           element={
             <Layout>
               <CropGuide />
+            </Layout>
+          }
+        />
+        <Route
+          path="/about"
+          element={
+            <Layout>
+              <AboutPage />
             </Layout>
           }
         />

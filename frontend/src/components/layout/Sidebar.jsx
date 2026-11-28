@@ -17,6 +17,7 @@ import {
   Leaf,
   X,
   Store,
+  GraduationCap,
 } from 'lucide-react'
 import useStore from '../../store/useStore'
 import { useAuthContext } from '../../context/AuthContext'
@@ -63,6 +64,7 @@ const menuGroups = [
     items: [
       { path: '/profile', icon: UserCircle, label: 'Profile' },
       { path: '/settings', icon: SettingsIcon, label: 'Settings' },
+      { path: '/about', icon: GraduationCap, label: 'About Project' },
       { path: '/admin', icon: ShieldCheck, label: 'Admin Panel', adminOnly: true },
     ],
   },
