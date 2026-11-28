@@ -1423,7 +1423,7 @@ export default function LandingPage() {
               <div className="space-y-3 text-center sm:text-left flex-1">
                 <div>
                   <div className="inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 font-mono mb-1">
-                    FYP Co-Creator &amp; Lead Engineer
+                    Frontend Developer, Deployment &amp; System Maintenance
                   </div>
                   <h3 className="text-2xl font-bold text-slate-900">Abrar Ali</h3>
                   <p className="text-xs font-semibold text-emerald-700">
@@ -1431,13 +1431,13 @@ export default function LandingPage() {
                   </p>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Full-stack software architect and IoT hardware developer. Engineered the Dual-MCU telemetry pipeline (ESP32 Gateway + Arduino Uno), Spring Boot microservices, real-time telemetry websockets, and responsive cloud web application.
+                  Led frontend engineering, cloud deployment, and production system maintenance. Built the responsive React 19 interface, interactive telemetry dashboards, Azure Cloud &amp; Docker hosting, SSL configuration, and continuous system stability.
                 </p>
                 <div className="pt-1 flex flex-wrap justify-center sm:justify-start gap-1.5 text-[11px] font-mono text-slate-600">
-                  <span className="rounded bg-slate-100 px-2 py-0.5">Dual-MCU IoT</span>
-                  <span className="rounded bg-slate-100 px-2 py-0.5">Spring Boot</span>
-                  <span className="rounded bg-slate-100 px-2 py-0.5">React 19</span>
-                  <span className="rounded bg-slate-100 px-2 py-0.5">Azure Cloud</span>
+                  <span className="rounded bg-slate-100 px-2 py-0.5">React 19 Frontend</span>
+                  <span className="rounded bg-slate-100 px-2 py-0.5">Azure Deployment</span>
+                  <span className="rounded bg-slate-100 px-2 py-0.5">Docker &amp; Nginx</span>
+                  <span className="rounded bg-slate-100 px-2 py-0.5">System Maintenance</span>
                 </div>
               </div>
             </div>
@@ -1456,7 +1456,7 @@ export default function LandingPage() {
               <div className="space-y-3 text-center sm:text-left flex-1">
                 <div>
                   <div className="inline-block rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-800 font-mono mb-1">
-                    FYP Co-Creator &amp; System Architect
+                    Spring Boot Backend Architect &amp; IoT Hardware Lead
                   </div>
                   <h3 className="text-2xl font-bold text-slate-900">Abu Hurera</h3>
                   <p className="text-xs font-semibold text-blue-700">
@@ -1464,13 +1464,13 @@ export default function LandingPage() {
                   </p>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  System analyst and agronomic workflow researcher. Led field surveys across Badin agricultural lands, researched soil moisture dynamics, designed multi-user workflows, and structured the decentralized direct-to-farmer marketplace.
+                  Architected and built the complete Spring Boot microservices ecosystem (Eureka, API Gateway, Auth, IoT, Marketplace, Weather), MySQL schemas, Kafka pipelines, and the Dual-MCU IoT hardware telemetry system (ESP32 + Arduino).
                 </p>
                 <div className="pt-1 flex flex-wrap justify-center sm:justify-start gap-1.5 text-[11px] font-mono text-slate-600">
-                  <span className="rounded bg-slate-100 px-2 py-0.5">Agri Research</span>
-                  <span className="rounded bg-slate-100 px-2 py-0.5">System Design</span>
-                  <span className="rounded bg-slate-100 px-2 py-0.5">Marketplace Flow</span>
-                  <span className="rounded bg-slate-100 px-2 py-0.5">Field Pilot</span>
+                  <span className="rounded bg-slate-100 px-2 py-0.5">Spring Boot</span>
+                  <span className="rounded bg-slate-100 px-2 py-0.5">Microservices</span>
+                  <span className="rounded bg-slate-100 px-2 py-0.5">MySQL &amp; Kafka</span>
+                  <span className="rounded bg-slate-100 px-2 py-0.5">Dual-MCU IoT</span>
                 </div>
               </div>
             </div>
